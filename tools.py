@@ -103,7 +103,10 @@ def execute_tool(name, args, context):
     if name == "get_distinct_values":
         if "table" not in args or "column" not in args:
             return {"ok": False, "error": "get_distinct_values needs both table and column."}
-        return db_tools.get_distinct_values(args["table"], args["column"], context)
+        result = db_tools.get_distinct_values(args["table"], args["column"], context)
+        if result.get("ok") and context is not None:
+            context.setdefault("checked_columns", set()).add(str(args["column"]).lower())
+        return result
     if name == "run_sql":
         if "query" not in args:
             return {"ok": False, "error": "run_sql needs a query."}

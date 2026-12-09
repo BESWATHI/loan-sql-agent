@@ -126,6 +126,28 @@ def main():
     check("Lending timeout is longer than the mini project's", db_tools.QUERY_TIMEOUT_SECONDS >= 10)
     r = db_tools.run_sql("SELECT * FROM loans")
     check("Row limit still applies", r["ok"] and r["truncated"] and r["row_count"] == db_tools.MAX_ROWS)
+    # ---------- strict mode (experiment 3) ----------
+    ctx = {"strict": True}
+    r = db_tools.run_sql("SELECT COUNT(*) FROM loans WHERE loan_status = 'Charged Off'", context=ctx)
+    check("Strict: filtering on loan_status before looking at its values is refused",
+          (not r["ok"]) and "look before you filter" in r["error"], r.get("error"))
+    import tools
+    tools.execute_tool("get_distinct_values", {"table": "loans", "column": "loan_status"}, ctx)
+    r = db_tools.run_sql("SELECT COUNT(*) FROM loans WHERE loan_status = 'Charged Off'", context=ctx)
+    check("Strict: after get_distinct_values the same query runs", r["ok"], r.get("error"))
+    bad = "SELECT AVG(credit_card_balance) FROM borrowers"
+    first = db_tools.run_sql(bad, context=ctx)
+    second = db_tools.run_sql(bad, context=ctx)
+    check("Strict: a missing table error lists the real tables",
+          (not first["ok"]) and "The tables are: loans, states" in first["error"], first.get("error"))
+    check("Strict: repeating a query that already failed is stopped",
+          (not second["ok"]) and "already failed" in second["error"], second.get("error"))
+    r = db_tools.run_sql("SELECT COUNT(*) FROM loans WHERE loan_status = 'Charged Off'", context={})
+    check("Strict off (default): no look-before-filter rule", r["ok"], r.get("error"))
+    r1 = db_tools.run_sql(bad, context={})
+    check("Strict off (default): plain error, unchanged from the baseline",
+          (not r1["ok"]) and "The tables are" not in r1["error"], r1.get("error"))
+
     check("Database unchanged after all tests", verify.file_hash(full_db) == hash_before)
 
     # ---------- the mini project still works ----------

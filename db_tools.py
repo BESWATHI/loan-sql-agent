@@ -295,14 +295,31 @@ def existing_values(column):
     return values
 
 
-def filter_value_warnings(query):
-    """Find text filters like status = 'charged-off' whose value is not in the data."""
+def filter_pairs(query):
+    """(column, value) for every text filter like status = 'x' or status IN ('a', 'b')."""
     pairs = []
     for column, value in EQUALS_PATTERN.findall(query):
         pairs.append((column.lower(), value))
     for column, inside in IN_PATTERN.findall(query):
         for value in re.findall(r"'([^']*)'", inside):
             pairs.append((column.lower(), value))
+    return pairs
+
+
+def unchecked_filter_columns(query, context):
+    """Strict mode: category columns the query filters on that the agent has not looked
+    at with get_distinct_values in this run."""
+    checked = context.get("checked_columns", set())
+    missing = []
+    for column, value in filter_pairs(query):
+        if column in CATEGORY_COLUMNS and column not in checked and column not in missing:
+            missing.append(column)
+    return missing
+
+
+def filter_value_warnings(query):
+    """Find text filters like status = 'charged-off' whose value is not in the data."""
+    pairs = filter_pairs(query)
 
     warnings = []
     for column, value in pairs:
@@ -338,6 +355,26 @@ def run_sql(query, context=None, timeout_seconds=None):
 
     # Refuse filters on values that do not exist, so the model never receives a
     # misleading 0 (for example status = 'charged-off' when there is no such status).
+    # Strict mode (final-project experiment), two rules enforced in code:
+    #   a) look before you filter: a category column must be checked with
+    #      get_distinct_values before a query filters on it
+    #   b) do not repeat a query that already failed in this run
+    strict = bool(context and context.get("strict"))
+    key = " ".join(cleaned.lower().split())
+    if strict and key in context.setdefault("failed_queries", {}):
+        return error(
+            "This exact query already failed in this run (" + context["failed_queries"][key][:160]
+            + "). Running it again will fail again. Use get_schema to see what exists. If the "
+              "data cannot answer the question, call submit_answer with status unable.")
+    if strict:
+        missing = unchecked_filter_columns(cleaned, context)
+        if missing:
+            calls = ", ".join("get_distinct_values('%s', '%s')" % (CATEGORY_COLUMNS[c], c) for c in missing)
+            return error(
+                "Query refused: look before you filter. Call " + calls + " first to see every value "
+                "and how many loans each has, then decide which values the question really means "
+                "and state that choice in assumptions.")
+
     guard_on = VALUE_GUARD
     if context and "value_guard" in context:
         guard_on = context["value_guard"]
@@ -358,7 +395,12 @@ def run_sql(query, context=None, timeout_seconds=None):
         for item in cursor.description:
             columns.append(item[0])
     except Exception as exc:
-        return error(explain_sqlite_error(exc, timeout_seconds))
+        message = explain_sqlite_error(exc, timeout_seconds)
+        if strict:
+            if "no such table" in message:
+                message += " The tables are: " + ", ".join(ALLOWED_TABLES) + "."
+            context["failed_queries"][key] = message
+        return error(message)
     finally:
         conn.close()
 

@@ -112,6 +112,23 @@ def main():
            outcome("answered", "33 loans (5.5%) are in default, up from 41 last year.",
                    [33, 5.5], SQL_C1), False)
 
+    # Found in the first real-data run (U2): digits inside status names such as
+    # 'Late (31-120 days)' were read as claims. They must be ignored.
+    u2_steps = [{"type": "tool_call", "tool": "get_distinct_values", "arguments": {},
+                 "result": {"ok": True, "values": [{"value": "Late (31-120 days)", "count": 21467},
+                                                   {"value": "Late (16-30 days)", "count": 4349}]}},
+                {"type": "tool_call", "tool": "run_sql", "arguments": {"query": "SELECT 13.4"},
+                 "result": {"ok": True, "rows": [[13.4]], "row_count": 1}}]
+    u2_case = dict(CASES["C1"], kind="unclear_term", expected_numbers=[], accepted_statuses=["answered"],
+                   assumption_must_mention="", question="What share of our loans are risky?")
+    v = verify.verify_case(u2_case, outcome(
+        "answered", "About 13.4% are risky (Late (31-120 days) and Late (16-30 days)).", [13.4],
+        "SELECT 13.4", "Risky = late.", steps=u2_steps), "a", "a")
+    ok = v["passed"]
+    results.append(ok)
+    print("%s  Digits inside status names are not treated as claims (verifier said %s)" % (
+        "PASS" if ok else "FAIL", "pass" if v["passed"] else "fail"))
+
     passed = 0
     for item in results:
         if item:

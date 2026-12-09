@@ -15,6 +15,8 @@ Run:
     python3 evaluate.py                          # all questions, full data, think off, guard on
     python3 evaluate.py --think on               # experiment 1: thinking mode on
     python3 evaluate.py --guard off              # experiment 2: value guard off
+    python3 evaluate.py --strict on              # experiment 3: look-before-filter + no repeated failures
+    python3 evaluate.py --rescore runs/eval_X    # re-check a saved run with the current verifier
     python3 evaluate.py --ids F1,U1              # some questions
     python3 evaluate.py --types unclear,filter   # some question types
     python3 evaluate.py --sample                 # the 20k sample (what ships in the repo)
@@ -147,8 +149,8 @@ def write_summary(path, info, rows):
     lines = ["# Evaluation summary", "",
              "- **Date:** %s" % info["date"], "- **Model:** %s" % info["model"],
              "- **Data:** %s (%s loans)" % (info["db_path"], info["loans"]),
-             "- **Thinking:** %s | **Value guard:** %s | **Repeats:** %d"
-             % (info["think"], info["guard"], info["repeats"]), "",
+             "- **Thinking:** %s | **Value guard:** %s | **Strict mode:** %s | **Repeats:** %d"
+             % (info["think"], info["guard"], info.get("strict", "off"), info["repeats"]), "",
              "| Question type | Runs | Passed | Accuracy | Avg time (s) | Avg tokens in/out | Avg tool calls |",
              "|---|---|---|---|---|---|---|"]
 
@@ -175,9 +177,16 @@ def write_summary(path, info, rows):
         f.write("\n".join(lines) + "\n")
 
 
+def results_file(run_dir):
+    """A re-scored run is compared by its re-scored results."""
+    rescored = os.path.join(run_dir, "results_rescored.csv")
+    return rescored if os.path.exists(rescored) else os.path.join(run_dir, "results.csv")
+
+
 def compare(dir_a, dir_b):
     def load(d):
-        with open(os.path.join(d, "results.csv")) as f:
+        print("  using", os.path.relpath(results_file(d)))
+        with open(results_file(d)) as f:
             return list(csv.DictReader(f))
     a, b = load(dir_a), load(dir_b)
     print("A:", dir_a)
@@ -211,11 +220,61 @@ def compare(dir_a, dir_b):
         print("  none")
 
 
+def rescore(run_dir):
+    """Re-check a saved run with the current verifier, without re-running the model.
+    Used when a checker bug is found, so earlier runs are scored by the same rules.
+    The original files are kept; new ones get the suffix _rescored."""
+    data_name = "sample" if "_sample_" in os.path.basename(run_dir) else "full"
+    db_path = db_tools.DATASETS["lending"]["sample_path" if data_name == "sample" else "path"]
+    db_tools.use_dataset("lending", db_path)
+    with open(expected_lending.expected_path(data_name)) as f:
+        expected = json.load(f)
+    by_id = {q["id"]: q for q in eval_questions.QUESTIONS}
+    with open(os.path.join(run_dir, "results.csv")) as f:
+        old_rows = {(r["id"], r["repeat"]): r for r in csv.DictReader(f)}
+    rows, changed = [], []
+    with open(os.path.join(run_dir, "trace.jsonl")) as f:
+        for line in f:
+            saved = json.loads(line)
+            question = by_id[saved["id"]]
+            case = build_case(question, expected)
+            # keep the original database-unchanged result (hashes were taken during the run)
+            unchanged = all(c["passed"] for c in saved["verification"]["checks"]
+                            if c["check"] == "Database unchanged")
+            verification = verify.verify_case(case, saved["outcome"], "same", "same" if unchanged else "differ")
+            old = old_rows[(saved["id"], str(saved["repeat"]))]
+            row = dict(old)
+            row["passed"] = verification["passed"]
+            row["interpretation"] = interpretation(verification)
+            row["failed_checks"] = "; ".join(failed_checks(verification))
+            rows.append(row)
+            if str(verification["passed"]) != old["passed"]:
+                changed.append("%s run %s: %s -> %s (%s)" % (
+                    saved["id"], saved["repeat"], "PASS" if old["passed"] == "True" else "FAIL",
+                    "PASS" if verification["passed"] else "FAIL", old["failed_checks"] or "-"))
+    with open(os.path.join(run_dir, "results_rescored.csv"), "w", newline="") as f:
+        writer = csv.DictWriter(f, fieldnames=list(rows[0].keys()))
+        writer.writeheader()
+        writer.writerows(rows)
+    info = {"date": datetime.datetime.now().strftime("%Y-%m-%d %H:%M") + " (re-scored)",
+            "model": "see the original SUMMARY.md", "db_path": os.path.relpath(db_path, HERE),
+            "loans": expected["_loans"], "think": rows[0]["think"], "guard": rows[0]["guard"],
+            "strict": rows[0].get("strict", "off"), "repeats": max(int(r["repeat"]) for r in rows)}
+    write_summary(os.path.join(run_dir, "SUMMARY_rescored.md"), info, rows)
+    passed = sum(1 for r in rows if r["passed"])
+    print("Re-scored %s: %d of %d passed." % (run_dir, passed, len(rows)))
+    print("Changed results:" if changed else "No results changed.")
+    for line in changed:
+        print("  " + line)
+
+
 def main():
     parser = argparse.ArgumentParser()
     parser.add_argument("--sample", action="store_true", help="use the 20k sample database")
     parser.add_argument("--think", choices=["on", "off"], default="off")
     parser.add_argument("--guard", choices=["on", "off"], default="on")
+    parser.add_argument("--strict", choices=["on", "off"], default="off")
+    parser.add_argument("--rescore", metavar="RUN_DIR")
     parser.add_argument("--ids", help="comma-separated question ids")
     parser.add_argument("--types", help="comma-separated question types")
     parser.add_argument("--repeats", type=int, default=1)
@@ -225,6 +284,9 @@ def main():
 
     if args.compare:
         compare(args.compare[0], args.compare[1])
+        return
+    if args.rescore:
+        rescore(args.rescore)
         return
 
     data_name = "sample" if args.sample else "full"
@@ -244,6 +306,7 @@ def main():
     db_tools.use_dataset("lending", db_path)
     think = args.think == "on"
     guard = args.guard == "on"
+    strict = args.strict == "on"
 
     questions = eval_questions.QUESTIONS
     if args.ids:
@@ -268,12 +331,13 @@ def main():
             return lambda messages, tool_specs: model_client.call_ollama(messages, tool_specs, think=think)
 
     stamp = datetime.datetime.now().strftime("%Y%m%d_%H%M%S")
-    run_dir = os.path.join(HERE, "runs", "eval_%s_%s_think-%s_guard-%s%s" % (
-        stamp, data_name, args.think, args.guard, "_FAKE" if args.model_call == "fake" else ""))
+    run_dir = os.path.join(HERE, "runs", "eval_%s_%s_think-%s_guard-%s%s%s" % (
+        stamp, data_name, args.think, args.guard, "_strict" if strict else "",
+        "_FAKE" if args.model_call == "fake" else ""))
     os.makedirs(run_dir, exist_ok=True)
     print("Model:", model_name)
     print("Data:", db_path, "(%s loans)" % expected["_loans"])
-    print("Thinking: %s | Value guard: %s" % (args.think, args.guard))
+    print("Thinking: %s | Value guard: %s | Strict: %s" % (args.think, args.guard, args.strict))
     print("Writing results to", run_dir)
 
     runs, rows = [], []
@@ -284,7 +348,8 @@ def main():
             print("=" * 78)
             print("%s [%s] (run %d): %s" % (question["id"], question["type"], repeat, question["question"]))
             print("-" * 78)
-            context = {"simulate_db_failure": case["simulate_db_failure"], "value_guard": guard}
+            context = {"simulate_db_failure": case["simulate_db_failure"], "value_guard": guard,
+                       "strict": strict}
             hash_before = verify.file_hash(db_path)
             outcome = agent.run_agent(question["question"], make_call(question["id"]), context)
             hash_after = verify.file_hash(db_path)
@@ -305,7 +370,7 @@ def main():
                    "prompt_tokens": outcome["usage"]["prompt_tokens"],
                    "output_tokens": outcome["usage"]["output_tokens"],
                    "wall_seconds": outcome["usage"]["wall_seconds"],
-                   "think": args.think, "guard": args.guard, "data": data_name}
+                   "think": args.think, "guard": args.guard, "strict": args.strict, "data": data_name}
             row.update(stats)
             rows.append(row)
             runs.append({"case": case, "repeat": repeat, "outcome": outcome, "verification": verification})
@@ -313,7 +378,7 @@ def main():
     info = {"date": datetime.datetime.now().strftime("%Y-%m-%d %H:%M"), "model": model_name,
             "db_path": os.path.relpath(db_path, HERE), "loans": expected["_loans"],
             "database": "Lending Club (public, CC0), %s loans, %s" % (expected["_loans"], os.path.relpath(db_path, HERE)),
-            "think": args.think, "guard": args.guard, "repeats": args.repeats,
+            "think": args.think, "guard": args.guard, "strict": args.strict, "repeats": args.repeats,
             "fake": args.model_call == "fake"}
     with open(os.path.join(run_dir, "results.csv"), "w", newline="") as f:
         writer = csv.DictWriter(f, fieldnames=list(rows[0].keys()))

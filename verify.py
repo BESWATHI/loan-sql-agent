@@ -94,8 +94,15 @@ def answer_numbers(case, final):
     (like the 580 in 'credit score below 580')."""
     from_question = numbers_in_text(case["question"])
     ignore = case.get("ignore_answer_numbers", [])
+    text = final["answer"]
+    # Text values the tools returned (e.g. the status 'Late (31-120 days)') can contain
+    # digits that are names, not claims. Remove them before reading numbers.
+    # (Found in the first real-data run: U2 was wrongly failed for "31" and "120".)
+    for value in sorted(case.get("_trace_strings", []), key=len, reverse=True):
+        if any(ch.isdigit() for ch in value):
+            text = text.replace(value, " ")
     result = []
-    for number in numbers_in_text(final["answer"]):
+    for number in numbers_in_text(text):
         if number in from_question or number in ignore:
             continue
         result.append(number)
@@ -271,7 +278,26 @@ def tool_calls(outcome, tool_name):
     return calls
 
 
+def trace_strings(outcome):
+    """Every text value the tools returned during the run (distinct values, text cells)."""
+    strings = set()
+    for step in outcome["steps"]:
+        if step.get("type") != "tool_call":
+            continue
+        result = step.get("result") or {}
+        for item in result.get("values", []):
+            if isinstance(item.get("value"), str):
+                strings.add(item["value"])
+        for row in result.get("rows", []):
+            for cell in row:
+                if isinstance(cell, str):
+                    strings.add(cell)
+    return strings
+
+
 def verify_case(case, outcome, hash_before, hash_after):
+    case = dict(case)
+    case["_trace_strings"] = trace_strings(outcome)
     final = outcome["final"]
     checks = []
     notes = []
