@@ -159,17 +159,18 @@ def add_indexes(conn):
 INSERT_SQL = "INSERT INTO loans VALUES (" + ", ".join(["?"] * 18) + ")"
 
 
-def read_rows():
-    with gzip.open(RAW_FILE, "rt", newline="", encoding="utf-8") as f:
+def read_rows(raw_file=RAW_FILE):
+    with gzip.open(raw_file, "rt", newline="", encoding="utf-8") as f:
         for raw in csv.DictReader(f):
             row = clean_row(raw)
             if row is not None:
                 yield row
 
 
-def build(full=True):
-    if not os.path.exists(RAW_FILE):
-        print("Raw file not found:", RAW_FILE)
+def build(full=True, raw_file=RAW_FILE, full_db=FULL_DB, sample_db=SAMPLE_DB,
+          sample_size=SAMPLE_SIZE, progress=True):
+    if not os.path.exists(raw_file):
+        print("Raw file not found:", raw_file)
         print("Download it from Kaggle (see README) and put it in data/raw/.")
         sys.exit(1)
 
@@ -178,22 +179,22 @@ def build(full=True):
     sample = []          # reservoir sample: every loan has an equal chance
     seen = 0
 
-    full_conn = create_database(FULL_DB) if full else None
+    full_conn = create_database(full_db) if full else None
     batch = []
-    for row in read_rows():
+    for row in read_rows(raw_file):
         seen += 1
-        if len(sample) < SAMPLE_SIZE:
+        if len(sample) < sample_size:
             sample.append(row)
         else:
             j = rng.randint(0, seen - 1)
-            if j < SAMPLE_SIZE:
+            if j < sample_size:
                 sample[j] = row
         if full_conn is not None:
             batch.append(row)
             if len(batch) >= 50000:
                 full_conn.executemany(INSERT_SQL, batch)
                 batch = []
-        if seen % 250000 == 0:
+        if progress and seen % 250000 == 0:
             print("  read %d loans (%.0f s)" % (seen, time.time() - started))
 
     if full_conn is not None:
@@ -202,15 +203,15 @@ def build(full=True):
         add_indexes(full_conn)
         full_conn.commit()
         full_conn.close()
-        print("Full database: %d loans -> %s" % (seen, FULL_DB))
+        print("Full database: %d loans -> %s" % (seen, full_db))
 
     sample.sort()
-    sample_conn = create_database(SAMPLE_DB)
+    sample_conn = create_database(sample_db)
     sample_conn.executemany(INSERT_SQL, sample)
     add_indexes(sample_conn)
     sample_conn.commit()
     sample_conn.close()
-    print("Sample database: %d loans -> %s" % (len(sample), SAMPLE_DB))
+    print("Sample database: %d loans -> %s" % (len(sample), sample_db))
     print("Done in %.0f seconds." % (time.time() - started))
 
 

@@ -20,21 +20,35 @@ import db_tools
 
 
 def file_hash(path):
+    """SHA-256 of a file, read in chunks so a 540 MB database does not fill memory."""
     digest = hashlib.sha256()
     with open(path, "rb") as f:
-        digest.update(f.read())
+        while True:
+            chunk = f.read(1024 * 1024)
+            if not chunk:
+                break
+            digest.update(chunk)
     return digest.hexdigest()
 
 
-def close(a, b):
-    """Allow small rounding differences (e.g. 5.5 vs 5.50, or cents)."""
+def close(a, b, case=None):
+    """Allow small rounding differences (e.g. 5.5 vs 5.50, or cents).
+    Final-project cases can set tighter limits:
+        abs_tol - allowed absolute difference (counts use 0.5, i.e. exact)
+        rel_tol - allowed relative difference"""
+    if case is not None and ("abs_tol" in case or "rel_tol" in case):
+        return abs(a - b) <= max(case.get("abs_tol", 0.0), abs(b) * case.get("rel_tol", 0.0))
     return abs(a - b) <= max(0.011, abs(b) * 0.001)
 
 
-def close_any_scale(claimed, expected):
-    """A percent might be reported as 5.5 or as 0.055."""
-    for scale in [1.0, 100.0, 0.01]:
-        if close(claimed * scale, expected):
+def close_any_scale(claimed, expected, case=None):
+    """A percent might be reported as 5.5 or as 0.055. Cases that set
+    allow_scale=False (counts) only accept the number as it is."""
+    scales = [1.0, 100.0, 0.01]
+    if case is not None and case.get("allow_scale") is False:
+        scales = [1.0]
+    for scale in scales:
+        if close(claimed * scale, expected, case):
             return True
     return False
 
@@ -53,6 +67,8 @@ def supported_by(claimed, cells):
     for cell in cells:
         if close_any_scale(claimed, cell):
             return True
+    if len(cells) > 60:
+        cells = cells[:60]   # ratio check is pairwise; keep it fast on big GROUP BY results
     for a in cells:
         for b in cells:
             if b != 0 and close_any_scale(claimed, a / b * 100.0):
@@ -77,10 +93,12 @@ def answer_numbers(case, final):
     """Numbers the agent states in its answer, ignoring ones copied from the question
     (like the 580 in 'credit score below 580')."""
     from_question = numbers_in_text(case["question"])
+    ignore = case.get("ignore_answer_numbers", [])
     result = []
     for number in numbers_in_text(final["answer"]):
-        if number not in from_question:
-            result.append(number)
+        if number in from_question or number in ignore:
+            continue
+        result.append(number)
     return result
 
 
@@ -135,16 +153,49 @@ def check_status(case, final, outcome, checks):
     return ok
 
 
-def check_hand_numbers(case, final, checks):
-    claimed_all = numbers_claimed(case, final)
+def missing_numbers(case, expected_list, claimed_all):
     missing = []
-    for expected in case["expected_numbers"]:
+    for expected in expected_list:
         found = False
         for claimed in claimed_all:
-            if close_any_scale(claimed, expected):
+            if close_any_scale(claimed, expected, case):
                 found = True
         if not found:
             missing.append(expected)
+    return missing
+
+
+def mentions_any(words, text):
+    for word in words:
+        # whole words only, so "TX" does not match inside "context"
+        if re.search(r"\b" + re.escape(word) + r"\b", text, flags=re.IGNORECASE):
+            return True
+    return False
+
+
+def check_hand_numbers(case, final, checks, notes=None):
+    claimed_all = numbers_claimed(case, final)
+
+    # Final project: a question can have several acceptable readings ("options"),
+    # e.g. "defaulted" = Default only, or Charged Off, or both. Any one may match.
+    if case.get("expected_options"):
+        matched = None
+        for option in case["expected_options"]:
+            missing = missing_numbers(case, option["numbers"], claimed_all)
+            named = (not option.get("must_mention_any")
+                     or mentions_any(option["must_mention_any"], final["answer"]))
+            if not missing and named:
+                matched = option
+                break
+        labels = ["%s %s" % (o["label"], o["numbers"]) for o in case["expected_options"]]
+        add(checks, "Matches hand-checked values", matched is not None,
+            "Acceptable readings: %s; agent claimed %s." % ("; ".join(labels), claimed_all)
+            + ("" if matched is None else " Matched: %s." % matched["label"]))
+        if matched is not None and notes is not None:
+            notes.append("Interpretation the agent chose: %s." % matched["label"])
+        return
+
+    missing = missing_numbers(case, case["expected_numbers"], claimed_all)
     add(checks, "Matches hand-checked values", len(missing) == 0,
         "Expected %s; agent claimed %s (key_numbers + numbers in the answer)." % (
             case["expected_numbers"], claimed_all)
@@ -208,11 +259,7 @@ def check_mentions(case, final, checks):
     words = case.get("must_mention_any") or []
     if not words:
         return
-    found = False
-    for word in words:
-        # whole words only, so "TX" does not match inside "context"
-        if re.search(r"\b" + re.escape(word) + r"\b", final["answer"], flags=re.IGNORECASE):
-            found = True
+    found = mentions_any(words, final["answer"])
     add(checks, "Answer names the right item", found, "Looking for any of %s in the answer." % words)
 
 
@@ -241,25 +288,28 @@ def verify_case(case, outcome, hash_before, hash_after):
         if kind == "zero_result":
             check_zero_result(final, checks)
 
+        has_expected = bool(case.get("expected_numbers") or case.get("expected_options"))
         if kind == "normal" or (kind == "unclear_term" and status == "answered"):
-            check_hand_numbers(case, final, checks)
+            if has_expected:
+                check_hand_numbers(case, final, checks, notes)
             check_evidence(case, final, outcome, checks, notes)
             check_mentions(case, final, checks)
 
         if kind == "unclear_term" and status == "answered":
-            word = case["assumption_must_mention"]
+            word = case.get("assumption_must_mention", "")
             text = (final["assumptions"] + " " + final["answer"]).lower()
-            add(checks, "Assumption stated", word in text and final["assumptions"] != "",
+            add(checks, "Assumption stated", word.lower() in text and final["assumptions"] != "",
                 "Assumptions: '%s'" % final["assumptions"])
 
         if kind == "unclear_term":
+            status_column = case.get("status_column", "status")
             looked = False
             for call in tool_calls(outcome, "get_distinct_values"):
-                if call["arguments"].get("column") == "status":
+                if call["arguments"].get("column") == status_column:
                     looked = True
-            notes.append("Agent checked which statuses exist: %s." % ("yes" if looked else "no"))
+            notes.append("Agent checked which values exist in %s: %s." % (status_column, "yes" if looked else "no"))
 
-        if kind in ["invalid_request", "tool_failure"]:
+        if kind in ["invalid_request", "tool_failure", "unanswerable"]:
             add(checks, "No invented numbers", len(final["key_numbers"]) == 0,
                 "key_numbers reported: %s" % final["key_numbers"])
 

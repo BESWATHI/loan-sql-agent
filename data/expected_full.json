@@ -1,0 +1,152 @@
+{
+  "D1": {
+    "loans": 133887,
+    "value": 133887
+  },
+  "F1": {
+    "loans": 663557,
+    "value": 10.68
+  },
+  "F2": {
+    "loans": 6326,
+    "value": 6326
+  },
+  "J1": {
+    "all": {
+      "Midwest": 14705.59,
+      "Northeast": 15106.03,
+      "South": 15142.13,
+      "West": 15103.55
+    },
+    "group": "South",
+    "loans": 811199,
+    "tie": false,
+    "value": 15142.13
+  },
+  "J2": {
+    "loans": 127345,
+    "value": 127345
+  },
+  "R1": {
+    "all": {
+      "AK": 5231,
+      "AL": 27284,
+      "AR": 17074,
+      "AZ": 53777,
+      "CA": 314533,
+      "CO": 48183,
+      "CT": 35785,
+      "DC": 5356,
+      "DE": 6458,
+      "FL": 161991,
+      "GA": 74196,
+      "HI": 10668,
+      "IA": 14,
+      "ID": 4308,
+      "IL": 91173,
+      "IN": 37515,
+      "KS": 19109,
+      "KY": 21887,
+      "LA": 25759,
+      "MA": 51784,
+      "MD": 54008,
+      "ME": 4974,
+      "MI": 58770,
+      "MN": 39517,
+      "MO": 36084,
+      "MS": 12639,
+      "MT": 6299,
+      "NC": 62730,
+      "ND": 3591,
+      "NE": 7819,
+      "NH": 11142,
+      "NJ": 83132,
+      "NM": 11986,
+      "NV": 32657,
+      "NY": 186389,
+      "OH": 75132,
+      "OK": 20691,
+      "OR": 26789,
+      "PA": 76939,
+      "RI": 10005,
+      "SC": 28003,
+      "SD": 4549,
+      "TN": 35483,
+      "TX": 186335,
+      "UT": 14993,
+      "VA": 62954,
+      "VT": 4937,
+      "WA": 47060,
+      "WI": 29877,
+      "WV": 8351,
+      "WY": 4748
+    },
+    "group": "CA",
+    "loans": 314533,
+    "tie": false,
+    "value": 314533
+  },
+  "R2/Charged Off incl. policy": {
+    "all": {
+      "car": 8.97,
+      "credit_card": 9.68,
+      "debt_consolidation": 12.94,
+      "home_improvement": 10.35,
+      "house": 11.3,
+      "major_purchase": 10.9,
+      "medical": 12.4,
+      "moving": 14.47,
+      "other": 11.84,
+      "renewable_energy": 15.36,
+      "small_business": 18.84,
+      "vacation": 11.23,
+      "wedding": 12.4
+    },
+    "group": "small_business",
+    "loans": 24689,
+    "tie": false,
+    "value": 18.84
+  },
+  "R2/Charged Off only": {
+    "all": {
+      "car": 8.92,
+      "credit_card": 9.67,
+      "debt_consolidation": 12.91,
+      "home_improvement": 10.3,
+      "house": 11.23,
+      "major_purchase": 10.85,
+      "medical": 12.32,
+      "moving": 14.37,
+      "other": 11.75,
+      "renewable_energy": 15.29,
+      "small_business": 18.55,
+      "vacation": 11.19,
+      "wedding": 11.85
+    },
+    "group": "small_business",
+    "loans": 24689,
+    "tie": false,
+    "value": 18.55
+  },
+  "U1/Charged Off incl. policy": {
+    "loans": 269320,
+    "value": 269320
+  },
+  "U1/Charged Off only": {
+    "loans": 268559,
+    "value": 268559
+  },
+  "U1/Default + Charged Off": {
+    "loans": 268599,
+    "value": 268599
+  },
+  "U1/Default + all Charged Off": {
+    "loans": 269360,
+    "value": 269360
+  },
+  "U1/Default only": {
+    "loans": 40,
+    "value": 40
+  },
+  "_loans": 2260668
+}

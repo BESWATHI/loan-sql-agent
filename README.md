@@ -7,6 +7,49 @@ A language model decides which tool to use, Python runs it safely, and the model
 each result to decide what to do next. Every answer is then checked by Python against
 independent evidence.
 
+## Final project: real data and a measured evaluation
+
+The final project moves the same agent from 600 synthetic loans to the **public
+Lending Club data: 2,260,668 real loans (2007-2018)**, and measures how reliably it works.
+
+**Data.** Kaggle, "All Lending Club loan data" by Nathan George (wordsforthewise),
+license **CC0 Public Domain**. Only `accepted_2007_to_2018Q4.csv.gz` is used.
+
+```bash
+# 1. Download the dataset zip from https://www.kaggle.com/datasets/wordsforthewise/lending-club
+#    and extract only the compressed accepted-loans file into data/raw/:
+mkdir -p data/raw
+unzip -j ~/Downloads/archive.zip "accepted_2007_to_2018Q4.csv.gz" -d data/raw
+# 2. Build the databases (about a minute; standard library only)
+python3 build_lending_db.py          # data/lending.db (full, not in GitHub) + data/lending_sample.db
+# 3. Compute the hand-checked answers from the raw file (plain Python, no SQL)
+python3 expected_lending.py          # data/expected_full.json
+python3 expected_lending.py --sample # data/expected_sample.json
+# 4. Run the evaluation
+python3 evaluate.py                  # all questions, full data, thinking off, value guard on
+python3 evaluate.py --think on       # experiment 1: thinking mode
+python3 evaluate.py --guard off      # experiment 2: value guard off
+python3 evaluate.py --compare runs/eval_A runs/eval_B
+```
+
+**Without the Kaggle download** (e.g. a grader), the repo includes the 20,000-loan
+sample and its hand-checked answers:
+`python3 evaluate.py --sample`. All tests run on a fake file: `python3 -m tests.test_lending`.
+
+| Question type | What it tests |
+|---|---|
+| filter | Aggregates with conditions; wording that differs from stored values ("small business" vs `small_business`) |
+| join | The `states` table (state name, US Census region) |
+| date | Years, months and quarters (`issue_month` is YYYY-MM) |
+| ranking | Group, compute a rate, pick the top, with minimum group sizes |
+| unclear | Ambiguous terms: "defaulted" (`Default` = 40 loans vs `Charged Off` = 268,559) |
+| invalid | Delete requests, questions the data cannot answer, a simulated outage |
+
+Hand-checked answers come from `expected_lending.py`, which reads the **raw** file and
+parses dates, rates and regions itself, so it independently checks the loader too.
+Questions with more than one fair reading list each acceptable answer ("options");
+the record shows which reading the agent chose.
+
 ## How it works
 
 ```
@@ -46,6 +89,7 @@ To use a different model: `export LOAN_AGENT_MODEL=qwen3:14b`
 ```bash
 python3 -m tests.test_tools      # guard tests, no model needed (26 tests)
 python3 -m tests.test_verifier   # proves the checker catches false answers (15 tests)
+python3 -m tests.test_lending     # final project: loader, hand-checked engine, guards on real schema (28 tests)
 python3 demo.py                  # all 8 cases with the real model
 python3 demo.py --case C4        # one case
 python3 demo.py --repeats 3      # each case 3 times (reliability)

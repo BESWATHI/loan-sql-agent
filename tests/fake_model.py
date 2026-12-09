@@ -77,6 +77,24 @@ SCRIPTS = {
               answer="I couldn't get the total because the database is unavailable right now.",
               key_numbers=[], sql_used="", assumptions="")],
     ],
+    "C7": [
+        [call("run_sql", reason="Average rate for 2023 auto loans.",
+              query="SELECT ROUND(AVG(interest_rate), 2) FROM loans WHERE product = 'auto' "
+                    "AND origination_date LIKE '2023-%'")],
+        [call("submit_answer", reason="Got the average.", status="answered",
+              answer="The average interest rate on 2023 auto loans is 7.96%.", key_numbers=[7.96],
+              sql_used="SELECT ROUND(AVG(interest_rate), 2) FROM loans WHERE product = 'auto' "
+                       "AND origination_date LIKE '2023-%'", assumptions="")],
+    ],
+    "C8": [
+        [call("run_sql", reason="Default rate per product.",
+              query="SELECT product, ROUND(100.0 * SUM(status = 'default') / COUNT(*), 2) AS r "
+                    "FROM loans GROUP BY product ORDER BY r DESC LIMIT 1")],
+        [call("submit_answer", reason="Top product found.", status="answered",
+              answer="auto has the highest default rate, 7.85%.", key_numbers=[7.85],
+              sql_used="SELECT product, ROUND(100.0 * SUM(status = 'default') / COUNT(*), 2) AS r "
+                       "FROM loans GROUP BY product ORDER BY r DESC LIMIT 1", assumptions="")],
+    ],
 }
 
 

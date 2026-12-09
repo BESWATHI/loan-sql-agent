@@ -1,0 +1,133 @@
+{
+  "D1": {
+    "loans": 1262,
+    "value": 1262
+  },
+  "F1": {
+    "loans": 5828,
+    "value": 10.68
+  },
+  "F2": {
+    "loans": 42,
+    "value": 42
+  },
+  "J1": {
+    "all": {
+      "Midwest": 14739.86,
+      "Northeast": 15068.17,
+      "South": 15221.47,
+      "West": 15223.02
+    },
+    "group": "West",
+    "loans": 5092,
+    "tie": false,
+    "value": 15223.02
+  },
+  "J2": {
+    "loans": 1042,
+    "value": 1042
+  },
+  "R1": {
+    "all": {
+      "AK": 58,
+      "AL": 247,
+      "AR": 152,
+      "AZ": 499,
+      "CA": 2750,
+      "CO": 411,
+      "CT": 308,
+      "DC": 40,
+      "DE": 50,
+      "FL": 1445,
+      "GA": 648,
+      "HI": 90,
+      "ID": 40,
+      "IL": 855,
+      "IN": 336,
+      "KS": 177,
+      "KY": 185,
+      "LA": 222,
+      "MA": 498,
+      "MD": 506,
+      "ME": 54,
+      "MI": 523,
+      "MN": 349,
+      "MO": 333,
+      "MS": 94,
+      "MT": 48,
+      "NC": 559,
+      "ND": 33,
+      "NE": 69,
+      "NH": 97,
+      "NJ": 756,
+      "NM": 96,
+      "NV": 308,
+      "NY": 1623,
+      "OH": 645,
+      "OK": 170,
+      "OR": 224,
+      "PA": 655,
+      "RI": 84,
+      "SC": 239,
+      "SD": 44,
+      "TN": 334,
+      "TX": 1633,
+      "UT": 143,
+      "VA": 527,
+      "VT": 52,
+      "WA": 389,
+      "WI": 284,
+      "WV": 82,
+      "WY": 36
+    },
+    "group": "CA",
+    "loans": 2750,
+    "tie": false,
+    "value": 2750
+  },
+  "R2/Charged Off incl. policy": {
+    "all": {
+      "credit_card": 10.67,
+      "debt_consolidation": 12.82,
+      "home_improvement": 9.26,
+      "other": 11.45
+    },
+    "group": "debt_consolidation",
+    "loans": 11377,
+    "tie": false,
+    "value": 12.82
+  },
+  "R2/Charged Off only": {
+    "all": {
+      "credit_card": 10.67,
+      "debt_consolidation": 12.81,
+      "home_improvement": 9.19,
+      "other": 11.11
+    },
+    "group": "debt_consolidation",
+    "loans": 11377,
+    "tie": false,
+    "value": 12.81
+  },
+  "U1/Charged Off incl. policy": {
+    "loans": 2382,
+    "value": 2382
+  },
+  "U1/Charged Off only": {
+    "loans": 2373,
+    "value": 2373
+  },
+  "U1/Default + Charged Off": {
+    "loans": 2373,
+    "value": 2373
+  },
+  "U1/Default + all Charged Off": {
+    "loans": 2382,
+    "value": 2382
+  },
+  "U1/Default only": {
+    "loans": 0,
+    "value": 0
+  },
+  "_loans": 20000
+}

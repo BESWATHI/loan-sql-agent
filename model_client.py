@@ -28,7 +28,7 @@ def strip_think_tags(text):
     return re.sub(r"<think>.*?</think>", "", text or "", flags=re.DOTALL).strip()
 
 
-def call_ollama(messages, tools):
+def call_ollama(messages, tools, think=None):
     """Send the conversation to Ollama. Returns a simple dictionary:
         content     - any text the model wrote
         tool_calls  - list of {"name": ..., "arguments": {...}}
@@ -40,7 +40,7 @@ def call_ollama(messages, tools):
         "messages": messages,
         "tools": tools,
         "stream": False,
-        "think": THINK,
+        "think": THINK if think is None else think,
         "options": {"temperature": 0},  # makes runs as repeatable as possible
     }
     request = urllib.request.Request(
@@ -86,5 +86,5 @@ def call_ollama(messages, tools):
     }
 
 
-def model_description():
-    return "%s via Ollama (temperature 0, think=%s)" % (MODEL, THINK)
+def model_description(think=None):
+    return "%s via Ollama (temperature 0, think=%s)" % (MODEL, THINK if think is None else think)

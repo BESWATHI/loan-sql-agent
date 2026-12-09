@@ -59,7 +59,7 @@ def write_record(path, run_info, runs):
     lines.append("")
     lines.append("- **Date:** %s" % run_info["date"])
     lines.append("- **Model:** %s" % run_info["model"])
-    lines.append("- **Database:** synthetic SQLite, 300 borrowers, 600 loans (seed 7374)")
+    lines.append("- **Database:** %s" % run_info.get("database", "synthetic SQLite, 300 borrowers, 600 loans (seed 7374)"))
     if run_info["fake"]:
         lines.append("")
         lines.append("> **WARNING: SCRIPTED FAKE MODEL.** This run only tests the program's plumbing. "
