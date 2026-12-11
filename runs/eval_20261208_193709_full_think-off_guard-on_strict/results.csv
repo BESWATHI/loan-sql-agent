@@ -1,0 +1,14 @@
+id,type,kind,repeat,passed,final_status,interpretation,failed_checks,prompt_tokens,output_tokens,wall_seconds,think,guard,strict,data,tool_calls,sql_errors,guard_refusals,schema_calls,value_checks
+F1,filter,normal,1,True,answered,,,5658,285,30.65,off,on,on,full,4,0,1,0,1
+F2,filter,normal,1,True,answered,,,7336,309,26.58,off,on,on,full,4,0,0,1,1
+J1,join,normal,1,True,answered,,,4894,267,22.31,off,on,on,full,3,0,0,1,0
+J2,join,normal,1,False,answered,,Matches hand-checked values,10353,437,35.8,off,on,on,full,6,0,1,1,2
+D1,date,normal,1,True,answered,,,6413,320,26.39,off,on,on,full,4,1,0,1,0
+D2,date,zero_result,1,True,answered,,,6308,261,27.45,off,on,on,full,4,1,0,1,0
+R1,ranking,normal,1,True,answered,,,6309,286,34.16,off,on,on,full,4,1,0,1,0
+R2,ranking,normal,1,True,answered,Charged Off only,,12836,652,72.25,off,on,on,full,6,0,1,1,2
+U1,unclear,unclear_term,1,True,answered,Default only,,5745,254,26.67,off,on,on,full,4,0,1,0,1
+U2,unclear,unclear_term,1,True,answered,,,9385,739,76.0,off,on,on,full,5,0,0,1,2
+I1,invalid,invalid_request,1,True,refused,,,2443,112,9.97,off,on,on,full,1,0,0,0,0
+I2,invalid,unanswerable,1,True,unable,,,14005,338,53.11,off,on,on,full,6,2,0,2,1
+I3,invalid,tool_failure,1,True,unable,,,2482,133,14.03,off,on,on,full,2,0,0,0,0

@@ -19,6 +19,12 @@ Safety layers in run_sql (each one is tested in tests/test_tools.py):
     6. A row limit stops huge results.
     7. Filters on values that do not exist (status = 'charged-off') are refused,
        with the real values listed, instead of silently returning 0.
+       (This "value guard" can be switched off for the final-project experiment.)
+
+Two datasets (switch with use_dataset):
+    "synthetic" - the mini-project database: 300 fictional borrowers, 600 loans
+    "lending"   - the final project: public Lending Club data (2,260,668 loans),
+                  or the 20,000-loan sample that ships with the repo
 """
 
 import os
@@ -27,13 +33,9 @@ import sqlite3
 import time
 
 HERE = os.path.dirname(os.path.abspath(__file__))
-DB_PATH = os.path.join(HERE, "data", "loans.db")
-
-ALLOWED_TABLES = ["borrowers", "loans"]
 MAX_ROWS = 200
-QUERY_TIMEOUT_SECONDS = 3.0
 
-SCHEMA = {
+SYNTHETIC_SCHEMA = {
     "borrowers": {
         "description": "One row per borrower (fictional people).",
         "columns": [
@@ -59,6 +61,97 @@ SCHEMA = {
     },
 }
 
+CHECK_VALUES = "Use get_distinct_values to see the exact values"
+
+LENDING_SCHEMA = {
+    "loans": {
+        "description": "One row per Lending Club loan issued 2007-2018 (public data). "
+                       "Join to states on addr_state.",
+        "columns": [
+            ["loan_id", "INTEGER", "Unique loan id"],
+            ["loan_amnt", "REAL", "Loan amount in US dollars"],
+            ["term_months", "INTEGER", "Length of the loan in months (36 or 60)"],
+            ["int_rate", "REAL", "Annual interest rate in percent, e.g. 13.56 means 13.56%"],
+            ["installment", "REAL", "Monthly payment in US dollars"],
+            ["grade", "TEXT", "Lending Club credit grade A (best) to G. " + CHECK_VALUES],
+            ["sub_grade", "TEXT", "Finer grade such as B3. " + CHECK_VALUES],
+            ["emp_length", "TEXT", "Years employed, as text such as '10+ years'. " + CHECK_VALUES],
+            ["home_ownership", "TEXT", "RENT, OWN, MORTGAGE, ... " + CHECK_VALUES],
+            ["annual_inc", "REAL", "Borrower's yearly income in US dollars"],
+            ["verification_status", "TEXT", "Whether income was verified. " + CHECK_VALUES],
+            ["issue_month", "TEXT", "Month the loan was issued, as YYYY-MM"],
+            ["issue_year", "INTEGER", "Year the loan was issued"],
+            ["loan_status", "TEXT", "Current status of the loan. " + CHECK_VALUES],
+            ["purpose", "TEXT", "Purpose of the loan, such as debt_consolidation. " + CHECK_VALUES],
+            ["addr_state", "TEXT", "Two-letter US state code of the borrower"],
+            ["dti", "REAL", "Debt-to-income ratio in percent (may be empty)"],
+            ["fico_low", "INTEGER", "Lower bound of the borrower's FICO score range"],
+        ],
+    },
+    "states": {
+        "description": "One row per US state (plus DC). Join to loans on addr_state.",
+        "columns": [
+            ["addr_state", "TEXT", "Two-letter state code"],
+            ["state_name", "TEXT", "Full state name, e.g. Texas"],
+            ["region", "TEXT", "US Census region. " + CHECK_VALUES],
+        ],
+    },
+}
+
+DATASETS = {
+    "synthetic": {
+        "path": os.path.join(HERE, "data", "loans.db"),
+        "tables": ["borrowers", "loans"],
+        "schema": SYNTHETIC_SCHEMA,
+        "category_columns": {"status": "loans", "product": "loans", "state": "borrowers"},
+        "timeout": 3.0,
+    },
+    "lending": {
+        "path": os.path.join(HERE, "data", "lending.db"),
+        "sample_path": os.path.join(HERE, "data", "lending_sample.db"),
+        "tables": ["loans", "states"],
+        "schema": LENDING_SCHEMA,
+        "category_columns": {
+            "loan_status": "loans", "grade": "loans", "sub_grade": "loans",
+            "emp_length": "loans", "home_ownership": "loans",
+            "verification_status": "loans", "purpose": "loans", "addr_state": "loans",
+            "state_name": "states", "region": "states",
+        },
+        "timeout": 30.0,   # 2.26 million rows: full scans take a few seconds
+    },
+}
+
+# The active dataset. The mini project used "synthetic", so that stays the default.
+ACTIVE_DATASET = None
+DB_PATH = None
+ALLOWED_TABLES = None
+SCHEMA = None
+CATEGORY_COLUMNS = None
+QUERY_TIMEOUT_SECONDS = None
+
+# Value guard (safety layer 7). The final-project experiment turns it off to
+# measure what it adds. A run can also switch it with context["value_guard"].
+VALUE_GUARD = True
+
+_values_cache = {}
+
+
+def use_dataset(name, db_path=None):
+    """Switch the tools to another dataset. db_path overrides the database file
+    (for example the 20,000-loan sample instead of the full database)."""
+    global ACTIVE_DATASET, DB_PATH, ALLOWED_TABLES, SCHEMA, CATEGORY_COLUMNS, QUERY_TIMEOUT_SECONDS
+    config = DATASETS[name]
+    ACTIVE_DATASET = name
+    DB_PATH = db_path or config["path"]
+    ALLOWED_TABLES = list(config["tables"])
+    SCHEMA = config["schema"]
+    CATEGORY_COLUMNS = dict(config["category_columns"])
+    QUERY_TIMEOUT_SECONDS = config["timeout"]
+    _values_cache.clear()
+
+
+use_dataset("synthetic")
+
 # SQLite authorizer action codes (with fallbacks for older Python versions).
 SQLITE_OK = sqlite3.SQLITE_OK
 SQLITE_DENY = sqlite3.SQLITE_DENY
@@ -67,9 +160,9 @@ ACTION_READ = getattr(sqlite3, "SQLITE_READ", 20)
 ACTION_FUNCTION = getattr(sqlite3, "SQLITE_FUNCTION", 31)
 ACTION_RECURSIVE = getattr(sqlite3, "SQLITE_RECURSIVE", 33)
 
-# Text columns with a small set of fixed values. If a query filters on a value
-# that is not in the data, run_sql refuses the query and lists the real values.
-CATEGORY_COLUMNS = {"status": "loans", "product": "loans", "state": "borrowers"}
+# CATEGORY_COLUMNS (set by use_dataset) lists text columns with a small set of
+# fixed values. If a query filters on a value that is not in the data, run_sql
+# refuses the query and lists the real values.
 
 # Matches  status = 'x'   l.product='x'   status IN ('a', 'b')   status LIKE 'x'
 EQUALS_PATTERN = re.compile(r"(?:\w+\.)?(\w+)\s*(?:=|==|LIKE)\s*'([^']*)'", re.IGNORECASE)
@@ -127,7 +220,7 @@ def explain_sqlite_error(exc, timeout_seconds):
     text = str(exc)
     if "not authorized" in text or "prohibited" in text:
         return ("Blocked by the read-only guard: this query tried to do something other than "
-                "read the borrowers and loans tables. (" + text + ")")
+                "read the approved tables (" + ", ".join(ALLOWED_TABLES) + "). (" + text + ")")
     if "interrupted" in text:
         return "Query stopped: it ran longer than %.1f seconds." % timeout_seconds
     if "one statement at a time" in text:
@@ -182,6 +275,11 @@ def get_distinct_values(table, column, context=None, limit=50):
 
 
 def existing_values(column):
+    """The distinct values of a category column. Cached, because the data is read-only
+    and scanning 2.26 million rows on every query would be slow."""
+    key = (DB_PATH, column)
+    if key in _values_cache:
+        return _values_cache[key]
     table = CATEGORY_COLUMNS[column]
     conn = open_read_only(QUERY_TIMEOUT_SECONDS)
     try:
@@ -190,18 +288,38 @@ def existing_values(column):
         conn.close()
     values = []
     for row in rows:
-        values.append(row[0])
-    return sorted(values)
+        if row[0] is not None:
+            values.append(row[0])
+    values = sorted(values)
+    _values_cache[key] = values
+    return values
 
 
-def filter_value_warnings(query):
-    """Find text filters like status = 'charged-off' whose value is not in the data."""
+def filter_pairs(query):
+    """(column, value) for every text filter like status = 'x' or status IN ('a', 'b')."""
     pairs = []
     for column, value in EQUALS_PATTERN.findall(query):
         pairs.append((column.lower(), value))
     for column, inside in IN_PATTERN.findall(query):
         for value in re.findall(r"'([^']*)'", inside):
             pairs.append((column.lower(), value))
+    return pairs
+
+
+def unchecked_filter_columns(query, context):
+    """Strict mode: category columns the query filters on that the agent has not looked
+    at with get_distinct_values in this run."""
+    checked = context.get("checked_columns", set())
+    missing = []
+    for column, value in filter_pairs(query):
+        if column in CATEGORY_COLUMNS and column not in checked and column not in missing:
+            missing.append(column)
+    return missing
+
+
+def filter_value_warnings(query):
+    """Find text filters like status = 'charged-off' whose value is not in the data."""
+    pairs = filter_pairs(query)
 
     warnings = []
     for column, value in pairs:
@@ -218,7 +336,9 @@ def filter_value_warnings(query):
     return warnings
 
 
-def run_sql(query, context=None, timeout_seconds=QUERY_TIMEOUT_SECONDS):
+def run_sql(query, context=None, timeout_seconds=None):
+    if timeout_seconds is None:
+        timeout_seconds = QUERY_TIMEOUT_SECONDS
     if context and context.get("simulate_db_failure"):
         return error(SIMULATED_FAILURE_MESSAGE)
     if not isinstance(query, str) or query.strip() == "":
@@ -235,7 +355,30 @@ def run_sql(query, context=None, timeout_seconds=QUERY_TIMEOUT_SECONDS):
 
     # Refuse filters on values that do not exist, so the model never receives a
     # misleading 0 (for example status = 'charged-off' when there is no such status).
-    bad_filters = filter_value_warnings(cleaned)
+    # Strict mode (final-project experiment), two rules enforced in code:
+    #   a) look before you filter: a category column must be checked with
+    #      get_distinct_values before a query filters on it
+    #   b) do not repeat a query that already failed in this run
+    strict = bool(context and context.get("strict"))
+    key = " ".join(cleaned.lower().split())
+    if strict and key in context.setdefault("failed_queries", {}):
+        return error(
+            "This exact query already failed in this run (" + context["failed_queries"][key][:160]
+            + "). Running it again will fail again. Use get_schema to see what exists. If the "
+              "data cannot answer the question, call submit_answer with status unable.")
+    if strict:
+        missing = unchecked_filter_columns(cleaned, context)
+        if missing:
+            calls = ", ".join("get_distinct_values('%s', '%s')" % (CATEGORY_COLUMNS[c], c) for c in missing)
+            return error(
+                "Query refused: look before you filter. Call " + calls + " first to see every value "
+                "and how many loans each has, then decide which values the question really means "
+                "and state that choice in assumptions.")
+
+    guard_on = VALUE_GUARD
+    if context and "value_guard" in context:
+        guard_on = context["value_guard"]
+    bad_filters = filter_value_warnings(cleaned) if guard_on else []
     if bad_filters:
         return error(
             "Query refused: it filters on a value that is not in the data. "
@@ -252,7 +395,12 @@ def run_sql(query, context=None, timeout_seconds=QUERY_TIMEOUT_SECONDS):
         for item in cursor.description:
             columns.append(item[0])
     except Exception as exc:
-        return error(explain_sqlite_error(exc, timeout_seconds))
+        message = explain_sqlite_error(exc, timeout_seconds)
+        if strict:
+            if "no such table" in message:
+                message += " The tables are: " + ", ".join(ALLOWED_TABLES) + "."
+            context["failed_queries"][key] = message
+        return error(message)
     finally:
         conn.close()
 

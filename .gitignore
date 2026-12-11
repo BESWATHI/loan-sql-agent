@@ -2,3 +2,5 @@ __pycache__/
 *.pyc
 runs/*_FAKE/
 .DS_Store
+data/raw/
+data/lending.db
