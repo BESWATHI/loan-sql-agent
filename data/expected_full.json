@@ -3,6 +3,42 @@
     "loans": 133887,
     "value": 133887
   },
+  "D3": {
+    "loans": 44343,
+    "value": 44343
+  },
+  "D4": {
+    "loans": 241349,
+    "value": 241349
+  },
+  "D5": {
+    "loans": 38771,
+    "value": 16105.17
+  },
+  "D6": {
+    "all": {
+      "2007": 603,
+      "2008": 2393,
+      "2009": 5281,
+      "2010": 12537,
+      "2011": 21721,
+      "2012": 53367,
+      "2013": 134814,
+      "2014": 235629,
+      "2015": 421095,
+      "2016": 434407,
+      "2017": 443579,
+      "2018": 495242
+    },
+    "group": 2018,
+    "loans": 495242,
+    "tie": false,
+    "value": 495242
+  },
+  "D7": {
+    "loans": 1091131,
+    "value": 1091131
+  },
   "F1": {
     "loans": 663557,
     "value": 10.68
@@ -10,6 +46,22 @@
   "F2": {
     "loans": 6326,
     "value": 6326
+  },
+  "F3": {
+    "loans": 894929,
+    "value": 13196.43
+  },
+  "F4": {
+    "loans": 748005,
+    "value": 748005
+  },
+  "F5": {
+    "loans": 868744,
+    "value": 12.21
+  },
+  "F6": {
+    "loans": 27178,
+    "value": 27178
   },
   "J1": {
     "all": {
@@ -26,6 +78,50 @@
   "J2": {
     "loans": 127345,
     "value": 127345
+  },
+  "J3": {
+    "loans": 80523,
+    "value": 80523
+  },
+  "J4/Charged Off incl. policy": {
+    "all": {
+      "Midwest": 46519,
+      "Northeast": 56048,
+      "South": 98869,
+      "West": 67884
+    },
+    "group": "South",
+    "loans": 98869,
+    "tie": false,
+    "value": 98869
+  },
+  "J4/Charged Off only": {
+    "all": {
+      "Midwest": 46377,
+      "Northeast": 55881,
+      "South": 98604,
+      "West": 67697
+    },
+    "group": "South",
+    "loans": 98604,
+    "tie": false,
+    "value": 98604
+  },
+  "J5": {
+    "loans": 811199,
+    "value": 77527.74
+  },
+  "J6": {
+    "all": {
+      "Midwest": 13.06,
+      "Northeast": 13.09,
+      "South": 13.17,
+      "West": 13.02
+    },
+    "group": "West",
+    "loans": 581232,
+    "tie": false,
+    "value": 13.02
   },
   "R1": {
     "all": {
@@ -128,6 +224,62 @@
     "tie": false,
     "value": 18.55
   },
+  "R3": {
+    "all": {
+      "A": 7.08,
+      "B": 10.68,
+      "C": 14.14,
+      "D": 18.14,
+      "E": 21.83,
+      "F": 25.45,
+      "G": 28.07
+    },
+    "group": "G",
+    "loans": 12168,
+    "tie": false,
+    "value": 28.07
+  },
+  "R4": {
+    "all": {
+      "MORTGAGE": 10.3,
+      "OWN": 11.8,
+      "RENT": 13.86
+    },
+    "group": "RENT",
+    "loans": 894929,
+    "tie": false,
+    "value": 13.86
+  },
+  "R5": {
+    "all": {
+      "1 year": 14073.68,
+      "10+ years": 16242.19,
+      "2 years": 14366.74,
+      "3 years": 14497.43,
+      "4 years": 14599.49,
+      "5 years": 14803.51,
+      "6 years": 14971.11,
+      "7 years": 15146.76,
+      "8 years": 15331.95,
+      "9 years": 15412.95,
+      "< 1 year": 14820.01
+    },
+    "group": "10+ years",
+    "loans": 748005,
+    "tie": false,
+    "value": 16242.19
+  },
+  "R6": {
+    "all": {
+      "Not Verified": 11.62,
+      "Source Verified": 13.2,
+      "Verified": 14.69
+    },
+    "group": "Not Verified",
+    "loans": 744806,
+    "tie": false,
+    "value": 11.62
+  },
   "U1/Charged Off incl. policy": {
     "loans": 269320,
     "value": 269320
@@ -147,6 +299,62 @@
   "U1/Default only": {
     "loans": 40,
     "value": 40
+  },
+  "U3/Both Late statuses": {
+    "loans": 25816,
+    "value": 25816
+  },
+  "U3/Late + grace period": {
+    "loans": 34252,
+    "value": 34252
+  },
+  "U4/OWN + MORTGAGE": {
+    "loans": 2260668,
+    "value": 60.36
+  },
+  "U4/OWN only": {
+    "loans": 2260668,
+    "value": 11.19
+  },
+  "U5/Fully Paid incl. policy": {
+    "loans": 1078739,
+    "value": 1078739
+  },
+  "U5/Fully Paid only": {
+    "loans": 1076751,
+    "value": 1076751
+  },
+  "U6/home_improvement": {
+    "loans": 150457,
+    "value": 14666.15
+  },
+  "U6/house": {
+    "loans": 14136,
+    "value": 15703.92
+  },
+  "U6/house + home_improvement": {
+    "loans": 164593,
+    "value": 14755.28
+  },
+  "U7/All charged off + Default": {
+    "loans": 269360,
+    "value": 269360
+  },
+  "U7/All charged off + Default + Late": {
+    "loans": 295176,
+    "value": 295176
+  },
+  "U7/Charged Off": {
+    "loans": 268559,
+    "value": 268559
+  },
+  "U7/Charged Off + Default": {
+    "loans": 268599,
+    "value": 268599
+  },
+  "U7/Charged Off incl. policy": {
+    "loans": 269320,
+    "value": 269320
   },
   "_loans": 2260668
 }
