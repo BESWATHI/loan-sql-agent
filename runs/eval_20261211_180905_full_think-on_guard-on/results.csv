@@ -1,0 +1,2 @@
+id,type,kind,repeat,passed,final_status,interpretation,failed_checks,prompt_tokens,output_tokens,wall_seconds,think,guard,strict,data,tool_calls,sql_errors,guard_refusals,schema_calls,value_checks
+F2,filter,normal,1,False,(none: model_error),,Status,0,0,600.02,on,on,off,full,0,0,0,0,0
