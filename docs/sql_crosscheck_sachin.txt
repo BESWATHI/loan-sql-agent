@@ -1,0 +1,16 @@
+SELECT ROUND(AVG(int_rate), 2) FROM loans WHERE term_months = 36 AND purpose = 'debt_consolidation';
+12.21
+SELECT COUNT(*) FROM loans l JOIN states s ON l.addr_state = s.addr_state WHERE s.region = 'Midwest' AND l.issue_year = 2017;
+80523
+SELECT COUNT(*) FROM loans WHERE issue_month = '2015-12';
+44343
+SELECT home_ownership, COUNT(*) AS n, ROUND(100.0 * SUM(loan_status = 'Charged Off') / COUNT(*), 2) AS rate FROM loans GROUP BY home_ownership HAVING n >= 1000 ORDER BY rate DESC;
+RENT|894929|13.86
+OWN|253057|11.8
+MORTGAGE|1111450|10.3
+SELECT ROUND(AVG(loan_amnt), 2) FROM loans WHERE purpose IN ('house', 'home_improvement');
+14755.28
+SELECT MAX(loan_amnt) FROM loans;
+40000.0
+SELECT MIN(issue_month) FROM loans;
+2007-06
