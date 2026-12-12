@@ -32,6 +32,19 @@
 - Code changes (C7/C8 functions, bug fix, new tests) were developed with an AI assistant; I ran them, checked the results against the data, and committed them
 - Read and can explain `make_data.py`, `expected_values.py`, `cases.py` and `verify.py`
 - Wrote REPORT.md Section 3, Section 4 for C3, C5, C6, C7 and C8, and Section 6, including three limitations of the verifier
+- Replaced the README "Owner" column with "Who worked on it" so it matches this file
+
+
+**Final project (real Lending Club data):**
+- Reviewed and merged Swathi's PR #4 (checked the tests, the sample data and the evaluation runner)
+- Set up the real dataset on my laptop (2,260,668 loans), built the database, and confirmed all 34 real-data tests pass
+- Added 27 new held-out questions to `eval_questions.py` (40 in total, at least 6 per type), each with a "why" line
+- Built traps into the questions: wording vs stored values ("renters" vs RENT, "10 or more years" vs "10+ years"), ambiguous terms with several accepted readings (late, homeowners, fully paid, home loans, bad loans), month-level dates (the J2 strftime trap), zero results (loans over $50,000, January 2007), and questions the data cannot answer (age, rejected applications)
+- Computed the hand-checked answers in plain Python on the raw file, for both the full data and the 20k sample (no ties), and checked that the 13 starter answers stayed unchanged
+- Cross-checked 5 answers by hand in SQL (F5, J3, D3, R4, U6), all matching, plus SQL evidence for the 2 zero-result questions (largest loan $40,000; data starts in June 2007), saved in `docs/sql_crosscheck_sachin.txt`
+- Kept the new questions unseen: did not run the real agent on them, only a load check with the fake model
+- The questions and answer code were drafted with an AI assistant; I reviewed them, checked the answers against the data, and committed them
+
 
 **Something I can explain in detail:** why C8 checks the default rate 7.85 and not just the name "auto", since auto also has the most defaults, so the name alone wouldn't prove the agent computed a rate.
 
