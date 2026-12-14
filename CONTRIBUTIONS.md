@@ -17,7 +17,20 @@
 - Set up Git and the GitHub repository
 - Wrote REPORT.md Sections 1, 2, 5, 7 and Section 4 for C1, C2, and C4
 
+**Final project (real Lending Club data):**
+- Chose the public Lending Club dataset (Kaggle, CC0) and wrote `build_lending_db.py`: loads 2,260,668 loans, cleans terms, rates and dates, builds the `states` table and the 20,000-loan sample
+- Wrote `expected_lending.py`, which computes the hand-checked answers in plain Python from the raw file, with no SQL, and supports questions with several accepted readings
+- Wrote the evaluation runner `evaluate.py` (accuracy, time, tokens, tool calls, `--compare`, `--rescore`) and the 13 starter questions
+- Added strict mode to `db_tools.py` (look before you filter, no repeated failing queries, table list in errors), designed on the starter questions before the agent was frozen
+- Found and fixed checker and data problems: the U2 false failure (digits inside "Late (31-120 days)"), the D6 crash on a numeric group, and the stale R4 answer in `expected_full.json`
+- Reviewed and merged Sachin's PR #5, then recomputed all expected answers on my laptop from the raw file (all matched apart from R4)
+- Ran all four experiments on the 40 questions (31, 36, 31 and 33 of 40) and the F2 re-run
+- Wrote the final report (`docs/final_report.pdf`) apart from Sachin's held-out sections
+- Code and report text were developed with an AI assistant; I ran every command, checked the numbers against the runs, and decided what to keep
+
 **Something I can explain in detail:** why `run_sql` refuses a filter like `'charged-off'` instead of returning 0, and how we got there through the failed runs.
+
+**Final project, something I can explain in detail:** why the value guard could not catch U1 ("How many loans defaulted?"): `Default` really exists (40 loans), so the filter is valid, but most people mean `Charged Off` (268,559 loans). Only strict mode, which forces the agent to see all nine statuses first, made it state its assumption.
 
 ## Sachin Muttu Baraddi (GitHub: SachinBaraddi)
 
@@ -42,3 +55,5 @@
 - Checking that the project runs on both laptops (6 of 6 on each), and the final 8-case run on the merged code (8 of 8)
 - REPORT.md: each member wrote the sections listed above
 - Preparing and presenting the demo together
+- Final project: each of us worked on our own branch and the other reviewed and merged the pull request (Sachin merged #4, Swathi merged #5)
+- Final report and video: each member wrote and presented their own part

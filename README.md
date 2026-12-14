@@ -29,6 +29,7 @@ python3 expected_lending.py --sample # data/expected_sample.json
 python3 evaluate.py                  # all questions, full data, thinking off, value guard on
 python3 evaluate.py --think on       # experiment 1: thinking mode
 python3 evaluate.py --guard off      # experiment 2: value guard off
+python3 evaluate.py --strict on      # experiment 3: strict mode (look before you filter)
 python3 evaluate.py --compare runs/eval_A runs/eval_B
 ```
 
@@ -50,6 +51,18 @@ parses dates, rates and regions itself, so it independently checks the loader to
 Questions with more than one fair reading list each acceptable answer ("options");
 the record shows which reading the agent chose.
 
+### Final project results (40 questions, full data, Dec 11, 2026)
+
+| Setting | Correct | Starter (13) | Held-out (27) | Avg time per question | Run folder |
+|---|---|---|---|---|---|
+| Baseline | 31/40 | 11 | 20 | 36.8 s | `runs/eval_20261211_151847_full_think-off_guard-on` |
+| Thinking on | 36/40 | 11 | 25 | 205.1 s | `runs/eval_20261211_154507_full_think-on_guard-on` |
+| Value guard off | 31/40 | 11 | 20 | 47.4 s | `runs/eval_20261211_182802_full_think-off_guard-off` |
+| Strict mode | 33/40 | 12 | 21 | 61.5 s | `runs/eval_20261211_190236_full_think-off_guard-on_strict` |
+
+The F2 re-run with thinking (`runs/eval_20261211_180905_full_think-on_guard-on`) timed out again,
+so that failure is repeatable. The full analysis is in the report: [`docs/final_report.pdf`](docs/final_report.pdf).
+
 ## How it works
 
 ```
@@ -61,7 +74,7 @@ question ──> model decides ──> Python checks & runs the tool ──> res
 
 | Tool | What it does |
 |---|---|
-| `get_schema` | Describes the two tables (`borrowers`, `loans`) |
+| `get_schema` | Describes the tables (`borrowers`, `loans` in the mini project; `loans`, `states` in the final project) |
 | `get_distinct_values` | Shows which values really exist in a column (e.g. statuses) |
 | `run_sql` | Runs one **read-only** SELECT query |
 | `submit_answer` | Ends the task with a status, answer, numbers, the SQL used, and assumptions |
@@ -70,7 +83,7 @@ Every tool call includes the model's **reason**, so the trace shows its decision
 
 **Read-only guard** (`db_tools.py`): SELECT/WITH only, database opened read-only, a SQLite
 authorizer that allows nothing except reading the two approved tables, one statement per
-call, a 3-second time limit, and a 200-row limit.
+call, a time limit (3 seconds on the mini-project data, 30 seconds on the real data), and a 200-row limit.
 
 ## Setup
 
@@ -88,8 +101,8 @@ To use a different model: `export LOAN_AGENT_MODEL=qwen3:14b`
 
 ```bash
 python3 -m tests.test_tools      # guard tests, no model needed (26 tests)
-python3 -m tests.test_verifier   # proves the checker catches false answers (15 tests)
-python3 -m tests.test_lending     # final project: loader, hand-checked engine, guards on real schema (28 tests)
+python3 -m tests.test_verifier   # proves the checker catches false answers (16 tests)
+python3 -m tests.test_lending     # final project: loader, hand-checked engine, guards on real schema (34 tests)
 python3 demo.py                  # all 8 cases with the real model
 python3 demo.py --case C4        # one case
 python3 demo.py --repeats 3      # each case 3 times (reliability)
