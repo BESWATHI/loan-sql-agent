@@ -239,7 +239,18 @@
     "tie": false,
     "value": 28.07
   },
-  "R4": {
+  "R4/Charged Off incl. policy": {
+    "all": {
+      "MORTGAGE": 10.34,
+      "OWN": 11.82,
+      "RENT": 13.9
+    },
+    "group": "RENT",
+    "loans": 894929,
+    "tie": false,
+    "value": 13.9
+  },
+  "R4/Charged Off only": {
     "all": {
       "MORTGAGE": 10.3,
       "OWN": 11.8,

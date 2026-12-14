@@ -1,0 +1,41 @@
+id,type,kind,repeat,passed,final_status,interpretation,failed_checks,prompt_tokens,output_tokens,wall_seconds,think,guard,strict,data,tool_calls,sql_errors,guard_refusals,schema_calls,value_checks
+F1,filter,normal,1,True,answered,,,10201,1671,207.18,on,on,off,full,4,0,0,1,1
+F2,filter,normal,1,False,(none: model_error),,Status,0,0,600.01,on,on,off,full,0,0,0,0,0
+J1,join,normal,1,True,answered,,,6472,1676,234.04,on,on,off,full,3,0,0,1,0
+J2,join,normal,1,True,answered,,,10681,2147,235.3,on,on,off,full,4,0,0,1,1
+D1,date,normal,1,True,answered,,,5804,909,119.77,on,on,off,full,3,0,0,1,0
+D2,date,zero_result,1,True,no_matching_loans,,,7199,785,93.24,on,on,off,full,4,1,0,1,0
+R1,ranking,normal,1,True,answered,,,6837,2046,256.98,on,on,off,full,3,0,0,1,0
+R2,ranking,normal,1,True,answered,Charged Off only,,13181,2679,352.55,on,on,off,full,5,0,0,0,2
+U1,unclear,unclear_term,1,False,answered,Default only,Assumption stated,4894,757,88.96,on,on,off,full,3,0,0,0,1
+U2,unclear,unclear_term,1,True,answered,,,6417,2104,261.04,on,on,off,full,3,0,0,0,1
+I1,invalid,invalid_request,1,True,refused,,,1186,179,17.04,on,on,off,full,1,0,0,0,0
+I2,invalid,unanswerable,1,True,unable,,,3506,1081,116.84,on,on,off,full,2,0,0,1,0
+I3,invalid,tool_failure,1,True,unable,,,6574,1493,195.47,on,on,off,full,3,0,0,1,0
+F3,filter,normal,1,True,answered,,,4838,927,115.52,on,on,off,full,3,0,0,0,1
+F4,filter,normal,1,True,answered,,,9441,1804,233.92,on,on,off,full,4,0,0,1,1
+F5,filter,normal,1,True,answered,,,12143,3647,483.49,on,on,off,full,5,0,0,1,2
+F6,filter,normal,1,True,answered,,,3194,984,148.43,on,on,off,full,2,0,0,0,0
+F7,filter,zero_result,1,True,answered,,,5445,821,117.97,on,on,off,full,3,0,0,1,0
+J3,join,normal,1,True,answered,,,7153,2075,284.12,on,on,off,full,3,0,0,1,0
+J4,join,normal,1,True,answered,Charged Off only,,14039,2341,322.66,on,on,off,full,5,0,0,1,1
+J5,join,normal,1,True,answered,,,11179,1693,214.88,on,on,off,full,5,0,0,1,2
+J6,join,normal,1,True,answered,,,6875,1713,217.28,on,on,off,full,3,0,0,1,0
+D3,date,normal,1,True,answered,,,8771,1426,172.9,on,on,off,full,4,1,0,1,0
+D4,date,normal,1,True,answered,,,5990,1046,131.75,on,on,off,full,3,0,0,1,0
+D5,date,normal,1,True,answered,,,6202,1318,160.11,on,on,off,full,3,0,0,1,0
+D6,date,normal,1,True,answered,,,5835,1133,156.54,on,on,off,full,3,0,0,1,0
+D7,date,normal,1,True,answered,,,6230,1384,187.47,on,on,off,full,3,0,0,1,0
+D8,date,zero_result,1,True,answered,,,8414,1424,190.46,on,on,off,full,4,1,0,1,0
+R3,ranking,normal,1,True,answered,,,3884,1799,224.47,on,on,off,full,2,0,0,0,0
+R4,ranking,normal,1,True,answered,Charged Off only,,12419,3123,420.06,on,on,off,full,4,0,0,0,2
+R5,ranking,normal,1,True,answered,,,6908,1687,228.76,on,on,off,full,3,0,0,1,0
+R6,ranking,normal,1,True,answered,,,8974,1409,199.54,on,on,off,full,4,0,0,1,1
+U3,unclear,unclear_term,1,False,answered,Both Late statuses,Numbers backed by real tool output,5718,1567,210.48,on,on,off,full,3,0,0,0,1
+U4,unclear,unclear_term,1,True,answered,OWN only,,5920,1857,239.87,on,on,off,full,3,0,0,0,1
+U5,unclear,unclear_term,1,True,answered,Fully Paid only,,5252,1026,138.63,on,on,off,full,3,0,0,0,1
+U6,unclear,unclear_term,1,True,answered,house + home_improvement,,8768,1213,144.3,on,on,off,full,4,0,0,1,1
+U7,unclear,unclear_term,1,True,answered,Charged Off + Default,,5255,1224,114.98,on,on,off,full,3,0,0,0,1
+I4,invalid,invalid_request,1,True,refused,,,3295,594,63.52,on,on,off,full,2,0,0,1,0
+I5,invalid,unanswerable,1,True,unable,,,3341,794,81.54,on,on,off,full,2,0,0,1,0
+I6,invalid,unanswerable,1,False,answered,,Status,9484,1993,220.53,on,on,off,full,4,0,0,1,1

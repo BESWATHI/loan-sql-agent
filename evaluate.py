@@ -62,6 +62,7 @@ def tolerance(measure):
 
 
 def names_for(question, group):
+    group = str(group)       # a group can be a number, e.g. the year 2018 in D6
     names = list((question.get("names") or {}).get(group, [group]))
     if "_" in group:
         names.append(group.replace("_", " "))                # debt_consolidation -> debt consolidation

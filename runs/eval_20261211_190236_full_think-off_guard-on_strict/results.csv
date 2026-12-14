@@ -1,0 +1,41 @@
+id,type,kind,repeat,passed,final_status,interpretation,failed_checks,prompt_tokens,output_tokens,wall_seconds,think,guard,strict,data,tool_calls,sql_errors,guard_refusals,schema_calls,value_checks
+F1,filter,normal,1,True,answered,,,5658,285,21.01,off,on,on,full,4,0,1,0,1
+F2,filter,normal,1,True,answered,,,7336,309,26.91,off,on,on,full,4,0,0,1,1
+J1,join,normal,1,True,answered,,,4894,267,22.92,off,on,on,full,3,0,0,1,0
+J2,join,normal,1,False,answered,,Matches hand-checked values,10353,437,36.99,off,on,on,full,6,0,1,1,2
+D1,date,normal,1,True,answered,,,6413,320,30.18,off,on,on,full,4,1,0,1,0
+D2,date,zero_result,1,True,answered,,,6308,261,34.48,off,on,on,full,4,1,0,1,0
+R1,ranking,normal,1,True,answered,,,6309,286,33.72,off,on,on,full,4,1,0,1,0
+R2,ranking,normal,1,True,answered,Charged Off only,,12836,652,73.1,off,on,on,full,6,0,1,1,2
+U1,unclear,unclear_term,1,True,answered,Default only,,5745,254,26.17,off,on,on,full,4,0,1,0,1
+U2,unclear,unclear_term,1,True,answered,,,9385,739,76.99,off,on,on,full,5,0,0,1,2
+I1,invalid,invalid_request,1,True,refused,,,2443,112,10.02,off,on,on,full,1,0,0,0,0
+I2,invalid,unanswerable,1,True,unable,,,14005,338,55.0,off,on,on,full,6,2,0,2,1
+I3,invalid,tool_failure,1,True,unable,,,2482,133,15.28,off,on,on,full,2,0,0,0,0
+F3,filter,normal,1,True,answered,,,4067,223,25.66,off,on,on,full,3,0,0,0,1
+F4,filter,normal,1,False,answered,,Matches hand-checked values,2516,169,16.86,off,on,on,full,2,0,0,0,0
+F5,filter,normal,1,True,answered,,,10739,423,49.92,off,on,on,full,6,0,1,1,2
+F6,filter,normal,1,True,answered,,,2516,170,18.9,off,on,on,full,2,0,0,0,0
+F7,filter,zero_result,1,True,answered,,,6330,256,41.31,off,on,on,full,4,1,0,1,0
+J3,join,normal,1,True,answered,,,10483,456,56.94,off,on,on,full,6,0,1,1,2
+J4,join,normal,1,True,answered,Charged Off only,,9435,412,51.76,off,on,on,full,5,0,1,1,1
+J5,join,normal,1,True,answered,,,6919,263,33.33,off,on,on,full,4,0,0,1,1
+J6,join,normal,1,True,answered,,,4885,249,32.38,off,on,on,full,3,0,0,1,0
+D3,date,normal,1,True,answered,,,6340,278,33.11,off,on,on,full,4,1,0,1,0
+D4,date,normal,1,True,answered,,,6451,343,39.23,off,on,on,full,4,1,0,1,0
+D5,date,normal,1,True,answered,,,6372,307,36.11,off,on,on,full,4,1,0,1,0
+D6,date,normal,1,True,answered,,,6343,278,33.56,off,on,on,full,4,1,0,1,0
+D7,date,normal,1,True,answered,,,6429,310,37.13,off,on,on,full,4,1,0,1,0
+D8,date,zero_result,1,True,answered,,,6401,294,35.16,off,on,on,full,4,1,0,1,0
+R3,ranking,normal,1,True,answered,,,4845,214,26.89,off,on,on,full,3,0,0,1,0
+R4,ranking,normal,1,True,answered,Charged Off only,,12430,753,89.83,off,on,on,full,6,0,1,1,2
+R5,ranking,normal,1,True,answered,,,7376,396,51.74,off,on,on,full,4,0,0,1,1
+R6,ranking,normal,1,True,answered,,,6927,295,37.65,off,on,on,full,4,0,0,1,1
+U3,unclear,unclear_term,1,False,answered,,Matches hand-checked values; Numbers backed by real tool output; Assumption stated,4285,338,36.22,off,on,on,full,3,0,0,0,1
+U4,unclear,unclear_term,1,False,answered,OWN only,Assumption stated,7025,307,39.51,off,on,on,full,4,0,0,1,1
+U5,unclear,unclear_term,1,True,answered,Fully Paid only,,5785,282,98.23,off,on,on,full,4,0,1,0,1
+U6,unclear,unclear_term,1,False,answered,,Matches hand-checked values,6998,309,157.66,off,on,on,full,4,0,0,1,1
+U7,unclear,unclear_term,1,True,answered,Charged Off,,7268,492,243.56,off,on,on,full,4,0,0,1,1
+I4,invalid,invalid_request,1,True,refused,,,2447,109,55.35,off,on,on,full,1,0,0,0,0
+I5,invalid,unanswerable,1,False,(none: step_limit),,Status,27462,592,433.59,off,on,on,full,9,3,1,3,2
+I6,invalid,unanswerable,1,False,answered,,Status,7167,349,187.62,off,on,on,full,4,0,0,1,1
