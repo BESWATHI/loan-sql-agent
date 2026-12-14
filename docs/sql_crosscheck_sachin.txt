@@ -14,3 +14,18 @@ SELECT MAX(loan_amnt) FROM loans;
 40000.0
 SELECT MIN(issue_month) FROM loans;
 2007-06
+SELECT COUNT(*) FROM loans WHERE emp_length >= 10;
+1965358
+SELECT emp_length, emp_length >= 10 AS matched, COUNT(*) FROM loans GROUP BY emp_length;
+||146907
+1 year|0|148403
+10+ years|1|748005
+2 years|1|203677
+3 years|1|180753
+4 years|1|136605
+5 years|1|139698
+6 years|1|102628
+7 years|1|92695
+8 years|1|91914
+9 years|1|79395
+< 1 year|1|189988

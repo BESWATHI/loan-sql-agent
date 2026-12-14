@@ -39,14 +39,19 @@
 - Reviewed and merged Swathi's PR #4 (checked the tests, the sample data and the evaluation runner)
 - Set up the real dataset on my laptop (2,260,668 loans), built the database, and confirmed all 34 real-data tests pass
 - Added 27 new held-out questions to `eval_questions.py` (40 in total, at least 6 per type), each with a "why" line
-- Built traps into the questions: wording vs stored values ("renters" vs RENT, "10 or more years" vs "10+ years"), ambiguous terms with several accepted readings (late, homeowners, fully paid, home loans, bad loans), month-level dates (the J2 strftime trap), zero results (loans over $50,000, January 2007), and questions the data cannot answer (age, rejected applications)
+- Built traps into the questions: wording vs stored values ("renters" vs RENT, "10 or more years" vs "10+ years"), ambiguous terms with several accepted readings (late, homeowners, fully paid, home loans, bad loans), month-level dates (like D3 and D5, the same date trap that broke J2), zero results (loans over $50,000, January 2007), and questions the data cannot answer (age, rejected applications)
 - Computed the hand-checked answers in plain Python on the raw file, for both the full data and the 20k sample (no ties), and checked that the 13 starter answers stayed unchanged
 - Cross-checked 5 answers by hand in SQL (F5, J3, D3, R4, U6), all matching, plus SQL evidence for the 2 zero-result questions (largest loan $40,000; data starts in June 2007), saved in `docs/sql_crosscheck_sachin.txt`
 - Kept the new questions unseen: did not run the real agent on them, only a load check with the fake model
 - The questions and answer code were drafted with an AI assistant; I reviewed them, checked the answers against the data, and committed them
+- The full-data answer for R4 was out of date after I added its two readings; Swathi recomputed it from the raw file and all other values matched
+- Wrote the "Held-out test set" section of the final report
+- Presented the held-out questions in the video
 
 
 **Something I can explain in detail:** why C8 checks the default rate 7.85 and not just the name "auto", since auto also has the most defaults, so the name alone wouldn't prove the agent computed a rate.
+
+**Something I can explain in detail (final project):** why F4 gives 1,965,358 instead of 748,005: `emp_length` is a text column, so SQLite compares `emp_length >= 10` as text ('10'), letter by letter; every value except '1 year' (and the empty ones) sorts after '10', so almost every loan matches, even '< 1 year'.
 
 
 ## Done together
